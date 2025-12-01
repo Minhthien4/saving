@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Money Keeper v7.2 - Smart Stats</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        /* Soft Pop Colors */
+        --primary-gradient: linear-gradient(135deg, #00b09b, #96c93d);
+        --danger-gradient: linear-gradient(135deg, #ff5f6d, #ffc371);
+        --card-gradient: linear-gradient(180deg, #ffffff, #f8f9fa);
+
+        --primary: #00b09b;
+        --danger: #ff5f6d;
+        --warning: #fdcb6e;
+        --text-main: #2d3436;
+        --text-sub: #636e72;
+
+        --bg-color: #dfe6e9;
+        --app-bg: #f1f2f6;
+        --card-white: #ffffff;
+        --shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        --modal-bg: rgba(45, 52, 54, 0.6);
+
+        /* Default Piggy */
+        --pig-body: #fab1a0;
+        --pig-ear: #e17055;
+
+        /* Armor Colors */
+        --armor-color: transparent;
+        --armor-dark: transparent;
+        --armor-shine: transparent;
+      }
+
+      [data-theme="dark"] {
+        --text-main: #dfe6e9;
+        --text-sub: #b2bec3;
+        --bg-color: #1e272e;
+        --app-bg: #2d3436;
+        --card-white: #353b48;
+        --shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        --card-gradient: linear-gradient(180deg, #353b48, #2f3640);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Quicksand", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background: var(--bg-color);
+        color: var(--text-main);
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #app-container {
+        width: 100%;
+        max-width: 450px;
+        height: 100%;
+        background: var(--app-bg);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.1);
+      }
+
+      @media (min-width: 481px) {
+        #app-container {
+          height: 90vh;
+          border-radius: 35px;
+          border: 6px solid #fff;
+          overflow: hidden;
+        }
+      }
+
+      /* --- HEADER --- */
+      header {
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: transparent;
+        z-index: 10;
+        flex-shrink: 0;
+      }
+      .app-title {
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rank-badge {
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--card-white);
+        color: var(--text-main);
+        padding: 6px 12px;
+        border-radius: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      .rank-badge i {
+        color: var(--warning);
+      }
+
+      /* --- CONTENT AREA --- */
+      .page-container {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 10px 20px 100px;
+        scroll-behavior: smooth;
+      }
+
+      .page {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+      .page.active {
+        display: block;
+      }
+
+      /* --- MASCOT AREA --- */
+      .mascot-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 10px;
+        position: relative;
+        min-height: 220px;
+        justify-content: center;
+      }
+
+      .mascot-bg {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.8) 0%,
+          rgba(255, 255, 255, 0) 70%
+        );
+        z-index: 0;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      [data-theme="dark"] .mascot-bg {
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.1) 0%,
+          rgba(255, 255, 255, 0) 70%
+        );
+      }
+
+      .fire-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 118, 117, 0.5) 0%,
+          rgba(255, 0, 0, 0) 70%
+        );
+        opacity: 0;
+        transition: 0.5s;
+        z-index: 0;
+        pointer-events: none;
+      }
+      [data-mood="angry"] .fire-bg {
+        opacity: 1;
+        animation: pulseFire 0.8s infinite alternate;
+      }
+
+      /* PIGGY CSS CONSTRUCTION */
+      .piggy-wrapper {
+        position: relative;
+        z-index: 2;
+        width: 120px;
+        height: 120px;
+        margin-top: 10px;
+      }
+
+      .piggy-body {
+        width: 110px;
+        height: 95px;
+        border-radius: 50%;
+        background: var(--pig-body);
+        position: absolute;
+        top: 15px;
+        left: 5px;
+        box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.1),
+          0 10px 20px rgba(0, 0, 0, 0.1);
+        animation: float 3s ease-in-out infinite;
+        transition: background 0.5s;
+        overflow: hidden;
+      }
+
+      /* RANK STYLES */
+      [data-rank="clay"] {
+        --pig-body: #fab1a0;
+        --pig-ear: #e17055;
+      }
+      [data-rank="iron"] {
+        --pig-body: #b2bec3;
+        --pig-ear: #636e72;
+        --armor-color: #7f8c8d;
+        --armor-dark: #2c3e50;
+      }
+      [data-rank="bronze"] {
+        --pig-body: #e1b12c;
+        --pig-ear: #cd6133;
+        --armor-color: #d35400;
+        --armor-dark: #a04000;
+      }
+      [data-rank="silver"] {
+        --pig-body: #dfe6e9;
+        --pig-ear: #74b9ff;
+        --armor-color: #bdc3c7;
+        --armor-dark: #7f8c8d;
+        --armor-shine: rgba(255, 255, 255, 0.8);
+      }
+      [data-rank="gold"] {
+        --pig-body: #f1c40f;
+        --pig-ear: #f39c12;
+        --armor-color: #f39c12;
+        --armor-dark: #e67e22;
+        --armor-shine: rgba(255, 255, 0, 0.5);
+      }
+      [data-rank="diamond"] {
+        --pig-body: #00cec9;
+        --pig-ear: #0984e3;
+        --armor-color: #74b9ff;
+        --armor-dark: #0984e3;
+        --armor-shine: rgba(255, 255, 255, 0.9);
+      }
+      [data-rank="god"] {
+        --pig-body: #a29bfe;
+        --pig-ear: #6c5ce7;
+        --armor-color: #6c5ce7;
+        --armor-dark: #2d3436;
+        --armor-shine: rgba(255, 0, 255, 0.5);
+      }
+
+      /* Armor */
+      .armor-helmet {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 35px;
+        background: var(--armor-color);
+        border-bottom: 3px solid var(--armor-dark);
+        opacity: 0;
+        transition: opacity 0.5s;
+        z-index: 10;
+      }
+      [data-rank="iron"] .armor-helmet,
+      [data-rank="bronze"] .armor-helmet,
+      [data-rank="silver"] .armor-helmet,
+      [data-rank="gold"] .armor-helmet,
+      [data-rank="diamond"] .armor-helmet,
+      [data-rank="god"] .armor-helmet {
+        opacity: 1;
+      }
+
+      .armor-body {
+        position: absolute;
+        bottom: 0;
+        left: 10px;
+        right: 10px;
+        height: 40px;
+        background: var(--armor-color);
+        border-top: 3px solid var(--armor-dark);
+        border-radius: 0 0 50px 50px;
+        opacity: 0;
+        transition: opacity 0.5s;
+        z-index: 5;
+      }
+      [data-rank="bronze"] .armor-body,
+      [data-rank="silver"] .armor-body,
+      [data-rank="gold"] .armor-body,
+      [data-rank="diamond"] .armor-body,
+      [data-rank="god"] .armor-body {
+        opacity: 1;
+      }
+
+      .armor-shine {
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+          45deg,
+          transparent 40%,
+          var(--armor-shine) 50%,
+          transparent 60%
+        );
+        animation: shine 3s infinite;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 20;
+      }
+      [data-rank="silver"] .armor-shine,
+      [data-rank="gold"] .armor-shine,
+      [data-rank="diamond"] .armor-shine,
+      [data-rank="god"] .armor-shine {
+        opacity: 1;
+      }
+
+      [data-mood="angry"] .piggy-body {
+        background: #ff7675 !important;
+        animation: shake 0.3s infinite;
+      }
+      [data-mood="angry"] .armor-helmet,
+      [data-mood="angry"] .armor-body {
+        filter: sepia(1) hue-rotate(-50deg) saturate(3);
+      }
+
+      .ear {
+        position: absolute;
+        top: -10px;
+        width: 25px;
+        height: 25px;
+        background: var(--pig-ear);
+        border-radius: 6px;
+        z-index: -1;
+        transition: 0.3s;
+      }
+      .ear.left {
+        left: 10px;
+        transform: rotate(-25deg);
+      }
+      .ear.right {
+        right: 10px;
+        transform: rotate(25deg);
+      }
+
+      .face {
+        position: relative;
+        top: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        z-index: 15;
+      }
+      .eyes {
+        display: flex;
+        gap: 35px;
+      }
+      .eye {
+        width: 10px;
+        height: 10px;
+        background: #2d3436;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+
+      [data-mood="angry"] .eye {
+        height: 3px;
+        border-radius: 2px;
+        background: #fff;
+        transform: rotate(20deg);
+      }
+      [data-mood="angry"] .eye:last-child {
+        transform: rotate(-20deg);
+      }
+      [data-mood="happy"] .eye {
+        height: 6px;
+        width: 12px;
+        border-radius: 50%;
+      }
+
+      .snout {
+        width: 40px;
+        height: 26px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 13px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+      }
+      .nostril {
+        width: 5px;
+        height: 7px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 50%;
+      }
+
+      /* Dialog */
+      .dialog-bubble {
+        background: var(--card-white);
+        padding: 12px 20px;
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-top: 10px;
+        margin-left: 10px;
+        position: relative;
+        z-index: 5;
+        max-width: 90%;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        line-height: 1.4;
+        min-height: 45px;
+        display: flex;
+        align-items: center;
+        transform: translateX(10px);
+        transition: 0.3s;
+        border: 2px solid transparent;
+      }
+      [data-mood="angry"] .dialog-bubble {
+        background: var(--danger);
+        color: #fff;
+        animation: popIn 0.3s;
+      }
+      [data-mood="happy"] .dialog-bubble {
+        border: 2px solid var(--warning);
+        color: var(--text-main);
+      }
+
+      /* --- CARDS & GRID --- */
+      .card {
+        background: var(--card-white);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 15px;
+        position: relative;
+        overflow: hidden;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+      .mini-card {
+        background: var(--card-white);
+        padding: 15px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        position: relative;
+      }
+      .mini-label {
+        font-size: 0.7rem;
+        color: var(--text-sub);
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+      .mini-value {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-main);
+      }
+      .edit-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 0.8rem;
+        color: var(--text-sub);
+        cursor: pointer;
+      }
+
+      /* Target */
+      .target-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .days-tag {
+        background: rgba(0, 0, 0, 0.05);
+        padding: 4px 10px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-sub);
+      }
+      .target-val {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 5px;
+      }
+      .target-val.alert {
+        color: var(--danger);
+      }
+      .target-val.ok {
+        color: var(--primary);
+      }
+      .progress-bar {
+        height: 8px;
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--primary);
+        width: 0%;
+        transition: 1s;
+      }
+      .progress-fill.lagging {
+        background: var(--danger);
+      }
+
+      /* --- BOTTOM NAVIGATION --- */
+      .bottom-nav {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 75px;
+        background: var(--card-white);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05);
+        z-index: 50;
+        border-radius: 25px 25px 0 0;
+      }
+      .nav-item {
+        font-size: 1.4rem;
+        color: var(--text-sub);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 10px;
+        transition: 0.2s;
+      }
+      .nav-item.active {
+        color: var(--primary);
+        transform: translateY(-3px);
+      }
+      .nav-center {
+        position: relative;
+        top: -25px;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #55efc4);
+        color: #fff;
+        font-size: 1.6rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 10px 20px rgba(0, 184, 148, 0.4);
+        border: 5px solid var(--app-bg);
+        cursor: pointer;
+      }
+      .nav-center:active {
+        transform: scale(0.95);
+      }
+
+      /* --- MODALS --- */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--modal-bg);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s;
+      }
+      .modal.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-box {
+        background: var(--app-bg);
+        width: 100%;
+        max-width: 450px;
+        padding: 25px;
+        border-radius: 25px 25px 0 0;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+        transform: translateY(100%);
+        transition: 0.3s;
+      }
+      .modal.open .modal-box {
+        transform: translateY(0);
+      }
+
+      .btn-action-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .btn-type {
+        flex: 1;
+        padding: 15px;
+        border-radius: 15px;
+        border: none;
+        font-weight: 700;
+        background: var(--card-white);
+        color: var(--text-sub);
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .btn-type.active.exp {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-type.active.inc {
+        background: var(--primary);
+        color: #fff;
+      }
+      .input-wrapper {
+        position: relative;
+        background: var(--card-white);
+        padding: 15px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        box-shadow: var(--shadow);
+        margin-bottom: 15px;
+      }
+      .input-wrapper input {
+        border: none;
+        background: transparent;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-main);
+        width: 100%;
+        outline: none;
+      }
+      .suffix {
+        font-weight: 700;
+        color: var(--text-sub);
+        font-size: 1.1rem;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 16px;
+        border-radius: 15px;
+        border: none;
+        background: var(--text-main);
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      /* Stats Page Styles */
+      .stat-section-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--text-sub);
+        margin: 20px 0 10px;
+        text-transform: uppercase;
+      }
+
+      .stat-big-card {
+        background: var(--card-gradient);
+        padding: 25px;
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 1rem;
+        color: var(--text-sub);
+        font-weight: 600;
+      }
+      .stat-row.total {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed rgba(0, 0, 0, 0.1);
+        font-size: 1.2rem;
+        color: var(--text-main);
+      }
+      .val {
+        font-weight: 800;
+      }
+      .val.pos {
+        color: #00b09b;
+      }
+      .val.neg {
+        color: #ff7675;
+      }
+
+      .wallet-row {
+        background: var(--text-main);
+        color: #fff;
+        padding: 20px;
+        border-radius: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      }
+      .wallet-row span {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .wallet-row b {
+        font-size: 1.4rem;
+      }
+
+      /* Rank Table Modal */
+      .rank-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        font-size: 0.85rem;
+      }
+      .rank-table td {
+        background: var(--card-white);
+        padding: 10px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .rank-table tr td:first-child {
+        border-radius: 10px 0 0 10px;
+      }
+      .rank-table tr td:last-child {
+        border-radius: 0 10px 10px 0;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(5deg);
+        }
+        75% {
+          transform: rotate(-5deg);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      @keyframes pulseFire {
+        0% {
+          opacity: 0.5;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+      }
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes shine {
+        0% {
+          top: -100%;
+          left: -100%;
+        }
+        100% {
+          top: 100%;
+          left: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-container">
+      <header>
+        <div class="app-title">
+          <i class="fas fa-piggy-bank"></i> Money Keeper
+        </div>
+        <div class="rank-badge" onclick="openRules()">
+          <i class="fas fa-crown"></i> <span id="rank-name">Heo Đất</span>
+        </div>
+      </header>
+
+      <!-- CONTAINER CUỘN -->
+      <div class="page-container">
+        <!-- TRANG HOME -->
+        <section id="home" class="page active">
+          <!-- Mascot Area -->
+          <div
+            class="mascot-area"
+            id="mascot-area"
+            data-mood="normal"
+            data-rank="clay"
+          >
+            <div class="mascot-bg"></div>
+            <div class="fire-bg"></div>
+
+            <!-- Pure CSS Piggy with Armor -->
+            <div class="piggy-wrapper">
+              <div class="piggy-body">
+                <!-- Armor Layers -->
+                <div class="armor-helmet"></div>
+                <div class="armor-body"></div>
+                <div class="armor-shine"></div>
+
+                <div class="ear left"></div>
+                <div class="ear right"></div>
+                <div class="face">
+                  <div class="eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                  </div>
+                  <div class="snout">
+                    <div class="nostril"></div>
+                    <div class="nostril"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dialog-bubble" id="mascot-dialog">
+              Chào! Hôm nay tình hình thế nào?
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid-2">
+            <div class="mini-card">
+              <div class="mini-label">Tiền Trong Ví</div>
+              <div class="mini-value" id="wallet-balance">0 ₫</div>
+              <i
+                class="fas fa-pencil-alt edit-icon"
+                onclick="openEditWallet()"
+              ></i>
+            </div>
+            <div class="mini-card" onclick="openRules()">
+              <div class="mini-label">Điểm Rank</div>
+              <div class="mini-value" id="rank-points">0</div>
+            </div>
+          </div>
+
+          <!-- Target Progress (Challenge) -->
+          <div class="card" onclick="openSetupModal()" style="cursor: pointer">
+            <div class="target-header">
+              <div class="mini-label" id="challenge-month-label">
+                THỬ THÁCH THÁNG NÀY
+              </div>
+              <div class="days-tag" id="days-left">...</div>
+            </div>
+            <div class="target-val" id="today-shortfall">0 ₫</div>
+
+            <div class="progress-bar">
+              <div class="progress-fill" id="goal-bar"></div>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.75rem;
+                color: var(--text-sub);
+                margin-top: 8px;
+              "
+            >
+              <span>Đã tích lũy: <b id="saved-actual">0 ₫</b></span>
+              <span>Mục tiêu: <b id="goal-val-small">0 ₫</b></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANG STATS -->
+        <section id="stats" class="page">
+          <h2 style="margin-bottom: 20px">Thông Kê Thông Minh</h2>
+
+          <div class="stat-section-title">Tháng Này</div>
+          <div class="stat-big-card">
+            <div class="stat-row">
+              <span>Thu Nhập</span>
+              <b id="st-month-inc" class="val pos">0 ₫</b>
+            </div>
+            <div class="stat-row">
+              <span>Chi Tiêu</span>
+              <b id="st-month-exp" class="val neg">0 ₫</b>
+            </div>
+            <div class="stat-row">
+              <span>Tiết Kiệm Được</span>
+              <b id="st-month-saved" class="val">0 ₫</b>
+            </div>
+            <div class="stat-row total">
+              <span>Tỷ Lệ Tiết Kiệm</span>
+              <b id="st-month-rate" style="color: var(--text-main)">0%</b>
+            </div>
+          </div>
+
+          <div class="stat-section-title">Trọn Đời</div>
+          <div class="stat-big-card">
+            <div class="stat-row">
+              <span>Tổng Thu Nhập</span>
+              <b id="st-inc" class="val pos">0 ₫</b>
+            </div>
+            <div class="stat-row">
+              <span>Tổng Chi Tiêu</span>
+              <b id="st-exp" class="val neg">0 ₫</b>
+            </div>
+            <div class="stat-row total">
+              <span>Số Dư Tích Lũy</span>
+              <b id="st-saved" class="val">0 ₫</b>
+            </div>
+          </div>
+
+          <!-- Wallet Highlight at Bottom -->
+          <div class="wallet-row">
+            <span><i class="fas fa-wallet"></i> Tiền Trong Ví Thực Tế</span>
+            <b id="st-wallet">0 ₫</b>
+          </div>
+
+          <div
+            style="
+              text-align: center;
+              margin-top: 15px;
+              font-size: 0.9rem;
+              color: var(--text-sub);
+            "
+          >
+            <i class="fas fa-info-circle"></i>
+            <span id="finance-health">Đang phân tích...</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- BOTTOM NAVIGATION -->
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="navigateTo('home')">
+          <i class="fas fa-home"></i>
+        </button>
+
+        <div class="nav-center" onclick="openModal()">
+          <i class="fas fa-plus"></i>
+        </div>
+
+        <button class="nav-item" onclick="navigateTo('stats')">
+          <i class="fas fa-chart-pie"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL GHI CHÉP -->
+    <div id="trans-modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom: 20px">Ghi Chép Mới</h3>
+
+        <div class="btn-action-group">
+          <button
+            class="btn-type active exp"
+            id="btn-exp"
+            onclick="setTransType('exp')"
+          >
+            Chi Tiêu
+          </button>
+          <button class="btn-type" id="btn-inc" onclick="setTransType('inc')">
+            Thu Nhập
+          </button>
+        </div>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="inp-amount"
+            placeholder="0"
+            inputmode="numeric"
+            oninput="formatInput(this)"
+          />
+          <span class="suffix">đ</span>
+        </div>
+
+        <div class="input-wrapper" id="note-wrapper">
+          <input
+            type="text"
+            id="inp-note"
+            placeholder="Lý do chi tiêu?"
+            style="font-size: 1rem; font-weight: 600"
+          />
+        </div>
+
+        <button class="btn-submit" onclick="saveTransaction()">Lưu Lại</button>
+        <div style="height: 20px"></div>
+        <div
+          style="text-align: center; color: var(--text-sub); cursor: pointer"
+          onclick="closeModal('trans-modal')"
+        >
+          Đóng
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL SỬA VÍ -->
+    <div id="wallet-modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom: 20px">Cập Nhật Số Dư Ví</h3>
+        <p
+          style="color: var(--text-sub); margin-bottom: 15px; font-size: 0.9rem"
+        >
+          Nhập số tiền thực tế bạn đang có. Hệ thống sẽ cập nhật lại.
+        </p>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="edit-wallet-amount"
+            placeholder="0"
+            inputmode="numeric"
+            oninput="formatInput(this)"
+          />
+          <span class="suffix">đ</span>
+        </div>
+
+        <button class="btn-submit" onclick="saveWallet()">Cập Nhật</button>
+        <div style="height: 20px"></div>
+        <div
+          style="text-align: center; color: var(--text-sub); cursor: pointer"
+          onclick="closeModal('wallet-modal')"
+        >
+          Đóng
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL RULES -->
+    <div id="rules-modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom: 15px">Quy Tắc Rank</h3>
+        <p
+          style="
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+          "
+        >
+          Điểm cao, giáp xịn!
+        </p>
+        <table class="rank-table">
+          <tr>
+            <td>0+</td>
+            <td>Heo Đất (Clay)</td>
+          </tr>
+          <tr>
+            <td>100+</td>
+            <td>Heo Sắt (Iron)</td>
+          </tr>
+          <tr>
+            <td>300+</td>
+            <td>Heo Đồng (Bronze)</td>
+          </tr>
+          <tr>
+            <td>600+</td>
+            <td>Heo Bạc (Silver)</td>
+          </tr>
+          <tr>
+            <td>1000+</td>
+            <td>Heo Vàng (Gold)</td>
+          </tr>
+          <tr>
+            <td>2000+</td>
+            <td>Kim Cương (Diamond)</td>
+          </tr>
+          <tr>
+            <td>5000+</td>
+            <td>Heo Thần (God)</td>
+          </tr>
+        </table>
+        <div style="height: 20px"></div>
+        <button class="btn-submit" onclick="closeModal('rules-modal')">
+          Đã Hiểu
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL SETUP CHALLENGE -->
+    <div id="setup-modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom: 10px" id="setup-title">
+          Thử Thách Tháng Sau 🔥
+        </h3>
+        <p style="color: var(--text-sub); margin-bottom: 20px" id="setup-desc">
+          Hãy đặt mục tiêu tiết kiệm cho tháng tới!
+        </p>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="setup-goal"
+            placeholder="Mục tiêu tiết kiệm"
+            inputmode="numeric"
+            oninput="formatInput(this)"
+          />
+          <span class="suffix">đ</span>
+        </div>
+        <button class="btn-submit" onclick="saveChallenge()">Xác Nhận</button>
+        <div style="height: 10px"></div>
+        <div
+          style="text-align: center; color: var(--text-sub); cursor: pointer"
+          onclick="closeModal('setup-modal')"
+        >
+          Để sau
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const DB_KEY = "money_keeper_v7_2_smart";
+
+      const DIALOGS = {
+        happy: [
+          "Quá đã! Tiền về tiền về!",
+          "Giỏi lắm! Cứ thế này là giàu to.",
+          "Tôi thích cảm giác ví dày lên!",
+          "Xuất sắc! Tiếp tục giữ phong độ nhé.",
+        ],
+        angry: [
+          "Lại tiêu tiền? Dừng lại ngay!",
+          "Tôi bốc hỏa rồi đây! Tiết kiệm đi!",
+          "Nghèo đến nơi rồi mà còn hoang phí!",
+          "Bạn có biết xót tiền không vậy? 😡",
+        ],
+        normal: [
+          "Tôi đang canh giữ tiền của bạn.",
+          "Hôm nay chưa có gì mới nhỉ?",
+          "Hãy chi tiêu thật thông minh.",
+          "Thử thách tháng này vẫn đang chờ đấy.",
+        ],
+      };
+
+      const RANKS = [
+        { min: 0, id: "clay", name: "Heo Đất", inc: 10, exp: 2 },
+        { min: 100, id: "iron", name: "Heo Sắt", inc: 8, exp: 4 },
+        { min: 300, id: "bronze", name: "Heo Đồng", inc: 6, exp: 6 },
+        { min: 600, id: "silver", name: "Heo Bạc", inc: 5, exp: 8 },
+        { min: 1000, id: "gold", name: "Heo Vàng", inc: 4, exp: 10 },
+        { min: 2000, id: "diamond", name: "Kim Cương", inc: 2, exp: 20 },
+        { min: 5000, id: "god", name: "Heo Thần", inc: 1, exp: 50 },
+      ];
+
+      let data = {
+        walletBalance: 0,
+        monthlyGoal: 0, // Current month goal
+        pendingGoal: 0, // Goal for next month set on 30/31
+        pendingGoalMonth: "",
+        currentMonth: "", // YYYY-MM to track month changes
+        rankPoints: 0,
+        transactions: [], // All transactions forever
+      };
+
+      let currentTransType = "exp";
+
+      window.onload = () => {
+        loadData();
+        handleMonthRollover();
+        checkChallengePopup();
+        updateUI();
+      };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed) data = parsed;
+          } else {
+            const now = new Date();
+            data.currentMonth = `${now.getFullYear()}-${now.getMonth() + 1}`;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function saveData() {
+        localStorage.setItem(DB_KEY, JSON.stringify(data));
+        updateUI();
+      }
+
+      function getRankInfo(pts) {
+        for (let i = RANKS.length - 1; i >= 0; i--) {
+          if (pts >= RANKS[i].min) return RANKS[i];
+        }
+        return RANKS[0];
+      }
+
+      // --- SMART INPUT FORMATTING ---
+      function formatInput(input) {
+        let value = input.value.replace(/\D/g, "");
+        if (value === "") {
+          input.value = "";
+        } else {
+          input.value = new Intl.NumberFormat("vi-VN").format(value);
+        }
+      }
+
+      function parseCurrency(str) {
+        if (!str) return 0;
+        return parseInt(str.replace(/\./g, "")) || 0;
+      }
+
+      // --- HELPER DATE ---
+      function getCurrentMonthName() {
+        const now = new Date();
+        return `THÁNG ${now.getMonth() + 1}`;
+      }
+
+      function getNextMonthName() {
+        const now = new Date();
+        let m = now.getMonth() + 2;
+        if (m > 12) m = 1;
+        return `THÁNG ${m}`;
+      }
+
+      function getNextMonthStr() {
+        const now = new Date();
+        let y = now.getFullYear();
+        let m = now.getMonth() + 2;
+        if (m > 12) {
+          m = 1;
+          y++;
+        }
+        return `${y}-${m}`;
+      }
+
+      // --- LOGIC CHALLENGE & MONTHS ---
+      function checkChallengePopup() {
+        const today = new Date();
+        const date = today.getDate();
+        const nextMonthStr = getNextMonthStr();
+
+        if (
+          (date === 30 || date === 31) &&
+          (!data.pendingGoalMonth || data.pendingGoalMonth !== nextMonthStr)
+        ) {
+          document.getElementById(
+            "setup-title"
+          ).innerText = `Thử Thách ${getNextMonthName()} 🔥`;
+          document.getElementById("setup-desc").innerText =
+            "Sắp sang tháng mới rồi. Hãy đặt mục tiêu nhé!";
+          document.getElementById("setup-goal").value = "";
+          document.getElementById("setup-modal").classList.add("open");
+        }
+      }
+
+      function handleMonthRollover() {
+        const now = new Date();
+        const thisMonthStr = `${now.getFullYear()}-${now.getMonth() + 1}`;
+
+        if (data.currentMonth !== thisMonthStr) {
+          if (data.pendingGoal > 0) {
+            data.monthlyGoal = data.pendingGoal;
+            data.pendingGoal = 0;
+          }
+          data.currentMonth = thisMonthStr;
+          saveData();
+        }
+      }
+
+      function openSetupModal() {
+        document.getElementById(
+          "setup-title"
+        ).innerText = `Thử Thách ${getCurrentMonthName()} 🎯`;
+        document.getElementById("setup-desc").innerText =
+          "Bạn muốn thay đổi mục tiêu hiện tại?";
+        document.getElementById("setup-goal").value = new Intl.NumberFormat(
+          "vi-VN"
+        ).format(data.monthlyGoal);
+        document.getElementById("setup-modal").classList.add("open");
+      }
+
+      function saveChallenge() {
+        const g = parseCurrency(document.getElementById("setup-goal").value);
+        if (g <= 0) return alert("Nhập mục tiêu hợp lệ!");
+
+        const title = document.getElementById("setup-title").innerText;
+        // Check if setting for next month or current
+        if (title.includes(getNextMonthName())) {
+          data.pendingGoal = g;
+          data.pendingGoalMonth = getNextMonthStr();
+          alert(`Đã lưu mục tiêu cho ${getNextMonthName()}!`);
+        } else {
+          data.monthlyGoal = g;
+          setMascot("happy", "Đã cập nhật mục tiêu!");
+        }
+
+        saveData();
+        closeModal("setup-modal");
+      }
+
+      // --- DATA CALCULATIONS ---
+      function calcStats() {
+        let totalInc = 0;
+        let totalExp = 0;
+        let monthInc = 0;
+        let monthExp = 0;
+
+        const now = new Date();
+        // Construct prefix like "2023-10-" or "2023-1-" ? Note: iso string is "2023-10-05"
+        // Our stored date is YYYY-MM-DD (e.g., 2023-10-05)
+        // new Date().toISOString() -> 2023-10-05T...
+        const isoPrefix = new Date().toISOString().slice(0, 7); // "2023-10"
+
+        data.transactions.forEach((t) => {
+          if (t.type === "inc") {
+            totalInc += t.amount;
+            if (t.date.startsWith(isoPrefix)) monthInc += t.amount;
+          } else {
+            totalExp += t.amount;
+            if (t.date.startsWith(isoPrefix)) monthExp += t.amount;
+          }
+        });
+
+        return { totalInc, totalExp, monthInc, monthExp };
+      }
+
+      // --- UI UPDATE ---
+      function updateUI() {
+        const stats = calcStats();
+
+        // 1. Wallet & Rank
+        document.getElementById("wallet-balance").textContent = formatMoney(
+          data.walletBalance
+        );
+        document.getElementById("rank-points").textContent = data.rankPoints;
+        const rank = getRankInfo(data.rankPoints);
+        document.getElementById("rank-name").textContent = rank.name;
+        document
+          .getElementById("mascot-area")
+          .setAttribute("data-rank", rank.id);
+
+        // 2. Challenge Logic
+        document.getElementById("goal-val-small").textContent = formatMoney(
+          data.monthlyGoal
+        );
+        document.getElementById(
+          "challenge-month-label"
+        ).innerText = `THỬ THÁCH ${getCurrentMonthName()}`;
+
+        const today = new Date();
+        const daysInMonth = new Date(
+          today.getFullYear(),
+          today.getMonth() + 1,
+          0
+        ).getDate();
+        const currentDay = today.getDate();
+        const daysLeft = daysInMonth - currentDay + 1;
+        document.getElementById(
+          "days-left"
+        ).textContent = `Còn ${daysLeft} ngày`;
+
+        const targetToDate = (data.monthlyGoal / daysInMonth) * currentDay;
+        const actualSavedMonth = stats.monthInc - stats.monthExp;
+        const shortfall = targetToDate - actualSavedMonth;
+
+        document.getElementById("saved-actual").textContent =
+          formatMoney(actualSavedMonth);
+        const shortfallEl = document.getElementById("today-shortfall");
+        const bar = document.getElementById("goal-bar");
+
+        let pct = 0;
+        if (data.monthlyGoal > 0)
+          pct = Math.max(
+            0,
+            Math.min(100, (actualSavedMonth / data.monthlyGoal) * 100)
+          );
+        bar.style.width = `${pct}%`;
+
+        // Mood Logic
+        const area = document.getElementById("mascot-area");
+        const bubble = document.getElementById("mascot-dialog");
+
+        if (data.monthlyGoal > 0 && shortfall > 0) {
+          area.setAttribute("data-mood", "angry");
+          bar.classList.add("lagging");
+          shortfallEl.textContent = formatMoney(shortfall);
+          shortfallEl.style.color = "var(--danger)";
+
+          if (!bubble.getAttribute("data-temp")) {
+            const list = DIALOGS["angry"];
+            bubble.textContent = `CHẬM TIẾN ĐỘ! Thiếu ${formatMoney(
+              shortfall
+            )}! 😡`;
+          }
+        } else {
+          bar.classList.remove("lagging");
+          shortfallEl.textContent = "Đã đạt!";
+          shortfallEl.style.color = "var(--primary)";
+
+          if (
+            area.getAttribute("data-mood") === "angry" &&
+            !bubble.getAttribute("data-temp")
+          ) {
+            area.setAttribute("data-mood", "normal");
+            setRandomDialog("normal");
+          }
+        }
+
+        // 3. Stats Page
+        if (document.getElementById("stats").classList.contains("active")) {
+          // Month Stats
+          document.getElementById("st-month-inc").textContent = formatMoney(
+            stats.monthInc
+          );
+          document.getElementById("st-month-exp").textContent = formatMoney(
+            stats.monthExp
+          );
+          document.getElementById("st-month-saved").textContent =
+            formatMoney(actualSavedMonth);
+
+          let rate = 0;
+          if (stats.monthInc > 0)
+            rate = Math.round((actualSavedMonth / stats.monthInc) * 100);
+          document.getElementById("st-month-rate").textContent = rate + "%";
+
+          // Lifetime Stats
+          document.getElementById("st-inc").textContent = formatMoney(
+            stats.totalInc
+          );
+          document.getElementById("st-exp").textContent = formatMoney(
+            stats.totalExp
+          );
+          document.getElementById("st-saved").textContent = formatMoney(
+            stats.totalInc - stats.totalExp
+          );
+          document.getElementById("st-wallet").textContent = formatMoney(
+            data.walletBalance
+          );
+
+          // Health Check
+          const healthEl = document.getElementById("finance-health");
+          if (rate > 20)
+            healthEl.textContent = "Tài chính tháng này rất tốt! 💎";
+          else if (rate > 0)
+            healthEl.textContent = "Đang tiết kiệm được, cố lên. 👍";
+          else healthEl.textContent = "Cẩn thận! Đang tiêu nhiều hơn thu! 🚨";
+        }
+      }
+
+      function setRandomDialog(mood) {
+        const list = DIALOGS[mood];
+        setMascot(mood, list[Math.floor(Math.random() * list.length)]);
+      }
+
+      function setMascot(mood, text) {
+        const area = document.getElementById("mascot-area");
+        const bubble = document.getElementById("mascot-dialog");
+        area.setAttribute("data-mood", mood);
+        bubble.textContent = text;
+        bubble.setAttribute("data-temp", "true");
+        setTimeout(() => {
+          bubble.removeAttribute("data-temp");
+          updateUI();
+        }, 3000);
+      }
+
+      // --- TRANSACTIONS ---
+      function setTransType(type) {
+        currentTransType = type;
+        document.getElementById("btn-exp").className = `btn-type ${
+          type === "exp" ? "active exp" : ""
+        }`;
+        document.getElementById("btn-inc").className = `btn-type ${
+          type === "inc" ? "active inc" : ""
+        }`;
+        const noteWrap = document.getElementById("note-wrapper");
+        const inpAmount = document.getElementById("inp-amount");
+        if (type === "inc") {
+          noteWrap.style.display = "none";
+          inpAmount.style.color = "var(--primary)";
+        } else {
+          noteWrap.style.display = "flex";
+          inpAmount.style.color = "var(--danger)";
+        }
+      }
+
+      function openModal() {
+        document.getElementById("trans-modal").classList.add("open");
+        document.getElementById("inp-amount").value = "";
+        document.getElementById("inp-note").value = "";
+        setTransType("exp");
+        document.getElementById("inp-amount").focus();
+      }
+
+      function openEditWallet() {
+        document.getElementById("wallet-modal").classList.add("open");
+        document.getElementById("edit-wallet-amount").value =
+          new Intl.NumberFormat("vi-VN").format(data.walletBalance);
+        document.getElementById("edit-wallet-amount").focus();
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+        updateUI();
+      }
+      function openRules() {
+        document.getElementById("rules-modal").classList.add("open");
+      }
+
+      function saveTransaction() {
+        const amount = parseCurrency(
+          document.getElementById("inp-amount").value
+        );
+        if (amount <= 0) return alert("Nhập số tiền hợp lệ!");
+
+        let note = document.getElementById("inp-note").value;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const rankInfo = getRankInfo(data.rankPoints);
+
+        if (currentTransType === "inc") {
+          data.walletBalance += amount;
+          data.rankPoints += rankInfo.inc;
+          note = "Thu nhập";
+          setRandomDialog("happy");
+        } else {
+          data.walletBalance -= amount;
+          data.rankPoints = Math.max(0, data.rankPoints - rankInfo.exp);
+          if (!note) note = "Chi tiêu";
+          setRandomDialog("angry");
+        }
+
+        data.transactions.push({
+          date: todayStr,
+          amount: amount,
+          type: currentTransType,
+          note: note,
+        });
+        saveData();
+        closeModal("trans-modal");
+      }
+
+      function saveWallet() {
+        const amount = parseCurrency(
+          document.getElementById("edit-wallet-amount").value
+        );
+        data.walletBalance = amount;
+        saveData();
+        closeModal("wallet-modal");
+        setMascot("normal", "Đã cập nhật số dư ví.");
+      }
+
+      function formatMoney(n) {
+        return new Intl.NumberFormat("vi-VN", {
+          style: "currency",
+          currency: "VND",
+        }).format(n);
+      }
+
+      function navigateTo(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((b) => b.classList.remove("active"));
+
+        if (pageId === "home")
+          document
+            .querySelector(".nav-item:first-child")
+            .classList.add("active");
+        if (pageId === "stats") {
+          document
+            .querySelector(".nav-item:last-child")
+            .classList.add("active");
+          updateUI();
+        }
+      }
+    </script>
+  </body>
+</html>
