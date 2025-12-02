@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Money Keeper v7.2 - Smart Stats</title>
+    <title>Money Keeper v7.3 - Challenge Fix</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
@@ -1165,6 +1165,7 @@
         </p>
 
         <div class="input-wrapper">
+          <input type="hidden" id="setup-mode" />
           <input
             type="text"
             id="setup-goal"
@@ -1186,7 +1187,7 @@
     </div>
 
     <script>
-      const DB_KEY = "money_keeper_v7_2_smart";
+      const DB_KEY = "money_keeper_v7_3_fix";
 
       const DIALOGS = {
         happy: [
@@ -1320,6 +1321,7 @@
           document.getElementById("setup-desc").innerText =
             "Sắp sang tháng mới rồi. Hãy đặt mục tiêu nhé!";
           document.getElementById("setup-goal").value = "";
+          document.getElementById("setup-mode").value = "next";
           document.getElementById("setup-modal").classList.add("open");
         }
       }
@@ -1347,6 +1349,7 @@
         document.getElementById("setup-goal").value = new Intl.NumberFormat(
           "vi-VN"
         ).format(data.monthlyGoal);
+        document.getElementById("setup-mode").value = "current";
         document.getElementById("setup-modal").classList.add("open");
       }
 
@@ -1354,9 +1357,8 @@
         const g = parseCurrency(document.getElementById("setup-goal").value);
         if (g <= 0) return alert("Nhập mục tiêu hợp lệ!");
 
-        const title = document.getElementById("setup-title").innerText;
-        // Check if setting for next month or current
-        if (title.includes(getNextMonthName())) {
+        const mode = document.getElementById("setup-mode").value;
+        if (mode === "next") {
           data.pendingGoal = g;
           data.pendingGoalMonth = getNextMonthStr();
           alert(`Đã lưu mục tiêu cho ${getNextMonthName()}!`);
@@ -1377,9 +1379,6 @@
         let monthExp = 0;
 
         const now = new Date();
-        // Construct prefix like "2023-10-" or "2023-1-" ? Note: iso string is "2023-10-05"
-        // Our stored date is YYYY-MM-DD (e.g., 2023-10-05)
-        // new Date().toISOString() -> 2023-10-05T...
         const isoPrefix = new Date().toISOString().slice(0, 7); // "2023-10"
 
         data.transactions.forEach((t) => {
